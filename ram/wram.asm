@@ -2237,7 +2237,14 @@ wRedsHouse2FCurScript:: db
 wViridianMartCurScript:: db
 wRoute22GateCurScript:: db
 wCeruleanCityCurScript:: db
-	ds 7
+; Former padding. New game clears this with the rest of wGameProgressFlags.
+wPlusDVs:: db
+wPlusExp:: db
+wPlusStat:: db
+wPlusCatch:: db
+wPlusCash:: db
+wPlusActive:: db
+	ds 1
 wSSAnneBowCurScript:: db
 wViridianForestCurScript:: db
 wMuseum1FCurScript:: db

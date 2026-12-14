@@ -195,6 +195,9 @@ ItemUseBall:
 ; Loop until an acceptable number is found.
 
 .loop
+	ld a, [wPlusCatch]
+	cp 3
+	jp z, .captured
 	call Random
 	ld b, a
 
@@ -315,9 +318,20 @@ ItemUseBall:
 	pop bc ; b = Rand1 - Status
 
 ; If Rand1 - Status > CatchRate, the ball fails to capture the Pokémon.
+	ld a, [wPlusCatch]
+	ld c, a
+	and a
 	ld a, [wEnemyMonActualCatchRate]
+	jr z, .compareRate
+.scaleRate
+	add a
+	jr c, .ratePassed ; saturate at 255
+	dec c
+	jr nz, .scaleRate
+.compareRate
 	cp b
 	jr c, .failedToCapture
+.ratePassed
 
 ; If W > 255, the ball captures the Pokémon.
 	ldh a, [hQuotient + 2]

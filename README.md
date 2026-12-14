@@ -1,4 +1,23 @@
-# Pokémon Yellow Legacy
+# Pokémon Yellow Legacy+
+
+Open **Start → Option → Legacy Plus** during play. Use Up and Down to select a row and Left and Right to cycle values. Press **A** on Add Money to credit the displayed amount once. Press **B** or Start to return. Settings take effect immediately and persist when you save the game.
+
+| Setting | Choices | Default |
+| --- | --- | --- |
+| Perfect DV | Off, On | Off |
+| Battle EXP | 0×, 0.5×, 1×, 2×, 4× | 1× |
+| Stat EXP | 1×, 2×, 4× | 1× |
+| Catch rate | 1×, 2×, 4×, Always (100%) | 1× |
+| Add money | 1,000, 10,000, 100,000 | 1,000 per press |
+
+- Perfect DV sets all DVs to 15 when a Pokémon joins your party, including gifts, trades and withdrawals. For an existing party member, deposit and withdraw it. Turning this off leaves previously awarded DVs intact.
+- Battle EXP scales each award after bonuses. Half EXP rounds down. Zero EXP still allows stat EXP. Existing difficulty caps remain in effect.
+- Catch rate multiplies the base rate up to 255. HP, status and ball checks still apply at 2× and 4×. Always guarantees eligible wild catches. Trainer Pokémon and protected encounters remain off limits.
+- Money stops at 999,999. The wallet shows the current balance.
+
+Back up existing saves before testing. This fork changes the build, so the upstream checksum below only applies to the original release.
+
+## Original Yellow Legacy project
 
 The Yellow Legacy project is the prequel to [Crystal Legacy](https://github.com/cRz-Shadows/Pokemon_Crystal_Legacy) by content creator Patrick Smith ([TheSmithPlays](https://www.youtube.com/@TheSmithPlays)), and the second project in his planned Legacy series. It is based on [the Pokémon Yellow Disassembly](https://github.com/pret/pokeyellow). The Legacy project is focused on changing the base game in a way that adds quality of life additions and better balancing with the benefit of twenty years of hindsight. The primary goal of each mod is to keep the original feeling of the game while still making meaningful improvements for the player. This means that certain idiosyncrasies of the first generation of Pokémon games will remain, as they are considered an essential aspect to the core experience.
 

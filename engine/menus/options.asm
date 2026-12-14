@@ -36,7 +36,7 @@ OptionMenuJumpTable:
 	dw OptionsMenu_BattleStyle
 	dw OptionsMenu_SpeakerSettings
 	dw OptionsMenu_GBPrinterBrightness
-	dw OptionsMenu_Dummy
+	dw OptionsMenu_Plus
 	dw OptionsMenu_Dummy
 	dw OptionsMenu_Cancel
 
@@ -334,6 +334,23 @@ Func_41e7b:
 	lb de, $60, $0
 	ret
 
+OptionsMenu_Plus:
+	ld a, [wPlusActive]
+	and a
+	ret z
+	ldh a, [hJoy5]
+	and A_BUTTON
+	ret z
+	callfar LegacyPlusMenu
+	xor a
+	ldh [hJoy5], a
+	call ClearScreen
+	call InitOptionsMenu
+	ld a, 5
+	ld [wOptionsCursorLocation], a
+	and a
+	ret
+
 OptionsMenu_Dummy:
 	and a
 	ret
@@ -367,6 +384,11 @@ OptionsControl:
 .doNotWrapAround
 	cp $4
 	jr c, .regularIncrement
+	jr nz, .skipPlus
+	ld a, [wPlusActive]
+	and a
+	jr nz, .regularIncrement
+.skipPlus
 	ld [hl], $6
 .regularIncrement
 	inc [hl]
@@ -376,7 +398,9 @@ OptionsControl:
 	ld a, [hl]
 	cp $7
 	jr nz, .doNotMoveCursorToPrintOption
-	ld [hl], $4
+	ld a, [wPlusActive]
+	add 4
+	ld [hl], a
 	scf
 	ret
 .doNotMoveCursorToPrintOption
@@ -411,6 +435,13 @@ InitOptionsMenu:
 	hlcoord 2, 2
 	ld de, AllOptionsText
 	call PlaceString
+	ld a, [wPlusActive]
+	and a
+	jr z, .noPlus
+	hlcoord 2, 12
+	ld de, .plusText
+	call PlaceString
+.noPlus
 	hlcoord 2, 16
 	ld de, OptionMenuCancelText
 	call PlaceString
@@ -431,6 +462,9 @@ InitOptionsMenu:
 	ldh [hAutoBGTransferEnabled], a
 	call Delay3
 	ret
+
+.plusText
+	db "LEGACY PLUS@"
 
 AllOptionsText:
 	db "TEXT SPEED :"

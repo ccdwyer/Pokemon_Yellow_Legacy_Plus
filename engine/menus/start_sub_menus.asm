@@ -688,7 +688,11 @@ StartMenu_Option::
 	ldh [hAutoBGTransferEnabled], a
 	call ClearScreen
 	call UpdateSprites
+	ld a, 1
+	ld [wPlusActive], a
 	callfar DisplayOptionMenu
+	xor a
+	ld [wPlusActive], a
 	call LoadScreenTilesFromBuffer2 ; restore saved screen
 	call LoadTextBoxTilePatterns
 	call UpdateSprites

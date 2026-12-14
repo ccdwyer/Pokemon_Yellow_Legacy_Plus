@@ -31,6 +31,18 @@ GainExperience:
 	add hl, de
 	ld d, h
 	ld e, l
+	ld a, [wPlusStat]
+	and 3
+	ld b, 1
+	and a
+	jr z, .statPass
+	inc b
+	dec a
+	jr z, .statPass
+	ld b, 4
+.statPass
+	push bc
+	push de
 	ld hl, wEnemyMonBaseStats
 	ld c, NUM_STATS
 .gainStatExpLoop
@@ -60,6 +72,17 @@ GainExperience:
 	inc de
 	jr .gainStatExpLoop
 .statExpDone
+	pop hl
+	pop bc
+	dec b
+	jr z, .statComplete
+	ld d, h
+	ld e, l
+	jr .statPass
+.statComplete
+	ld a, [wPlusExp]
+	cp 3 ; zero EXP, stat rewards already applied
+	jp z, .nextMon
 	xor a
 	ldh [hMultiplicand], a
 	ldh [hMultiplicand + 1], a
@@ -92,6 +115,7 @@ GainExperience:
 	ld a, [wIsInBattle]
 	dec a ; is it a trainer battle?
 	call nz, BoostExp ; if so, boost exp
+	call PlusScaleExp
 	inc hl
 	inc hl
 	inc hl
@@ -398,6 +422,37 @@ DivideExpDataByNumMonsGainingExp:
 	ret
 
 ; multiplies exp by 1.5
+; Index order 1x, 2x, 4x, 0x (handled earlier), 0.5x.
+; At level 100 even 255 base EXP with both boosts fits in 16 bits at 4x.
+PlusScaleExp:
+	ld a, [wPlusExp]
+	and a
+	ret z
+	ldh a, [hQuotient + 2]
+	ld b, a
+	ldh a, [hQuotient + 3]
+	ld c, a
+	ld a, [wPlusExp]
+	cp 4
+	jr z, .half
+	cp 2
+	jr nz, .double
+	sla c
+	rl b
+.double
+	sla c
+	rl b
+	jr .store
+.half
+	srl b
+	rr c
+.store
+	ld a, c
+	ldh [hQuotient + 3], a
+	ld a, b
+	ldh [hQuotient + 2], a
+	ret
+
 BoostExp:
 	ldh a, [hQuotient + 2]
 	ld b, a

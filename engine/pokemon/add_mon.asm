@@ -248,6 +248,9 @@ _AddPartyMon::
 	ld b, $0
 	call CalcStats         ; calculate fresh set of stats
 .done
+	ld a, [wMonDataLocation]
+	and $f
+	call z, PlusPerfectLastMon
 	scf
 	ret
 
@@ -341,6 +344,7 @@ _AddEnemyMonToPlayerParty::
 	pop bc
 	ld hl, wPokedexSeen
 	call FlagAction ; add to seen pokemon
+	call PlusPerfectLastMon
 	and a
 	ret                  ; return success
 
@@ -517,6 +521,72 @@ _MoveMon::
 	add hl, bc
 	ld b, $1
 	call CalcStats
+	call PlusPerfectLastMon
 .done
 	and a
+	ret
+
+; Called only on successful player additions, after the normal stats are ready.
+PlusPerfectLastMon:
+	ld a, [wPlusDVs]
+	cp 1
+	ret nz
+	ld a, [wPartyCount]
+	dec a
+	ld hl, wPartyMon1
+	ld bc, wPartyMon2 - wPartyMon1
+	call AddNTimes
+	push hl
+	ld a, [hl]
+	ld [wd0b5], a
+	call GetMonHeader
+	pop hl
+	inc hl ; current HP
+	push hl
+	ld bc, wPartyMon1DVs - wPartyMon1HP
+	add hl, bc
+	ld a, $ff
+	ld [hli], a
+	ld [hl], a
+	ld bc, wPartyMon1Level - (wPartyMon1DVs + 1)
+	add hl, bc
+	ld a, [hli]
+	ld [wCurEnemyLVL], a
+	push hl
+	ld d, h
+	ld e, l
+	ld a, [hli]
+	ld c, [hl]
+	ld b, a
+	push bc ; original max HP
+	ld bc, wPartyMon1HPExp - 1 - (wPartyMon1MaxHP + 1)
+	add hl, bc
+	ld b, 1
+	call CalcStats
+	pop bc
+	pop hl
+	pop de
+	; Keep fainted members fainted. Preserve missing HP for all others.
+	push hl
+	ld h, d
+	ld l, e
+	ld a, [hli]
+	or [hl]
+	pop hl
+	ret z
+	inc de
+	inc hl
+	ld a, [hld]
+	sub c
+	ld c, a
+	ld a, [hl]
+	sbc b
+	ld b, a
+	ld a, [de]
+	add c
+	ld [de], a
+	dec de
+	ld a, [de]
+	adc b
+	ld [de], a
 	ret
